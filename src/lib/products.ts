@@ -14,6 +14,15 @@ export interface Product {
    * $1/month and the cart quantity is the number of dollars per month.
    */
   payWhatYouWant?: boolean;
+  /**
+   * Temporarily out of stock. The shop shows the product but won't add it
+   * to the cart, and /api/checkout rejects it. Remove the flag to restock.
+   */
+  soldOut?: boolean;
+}
+
+export function isSoldOut(productId: string): boolean {
+  return products.some((p) => p.id === productId && p.soldOut);
 }
 
 export const products: Product[] = [
@@ -26,6 +35,7 @@ export const products: Product[] = [
     priceDisplay: "$10.00",
     category: "Food",
     emoji: "🌯",
+    soldOut: true,
   },
   {
     id: "hosting-1mo",

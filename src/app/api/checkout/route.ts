@@ -42,6 +42,12 @@ export async function POST(request: NextRequest) {
   for (const item of items) {
     const product = products.find((p) => p.id === item.productId);
     const price = PRICE_IDS[item.productId];
+    if (product?.soldOut) {
+      return Response.json(
+        { error: `${product.name} is currently out of stock. Please remove it from your cart.` },
+        { status: 400 },
+      );
+    }
     if (!product || !price) {
       console.error(`checkout: no Stripe price configured for product "${item.productId}"`);
       return Response.json(
