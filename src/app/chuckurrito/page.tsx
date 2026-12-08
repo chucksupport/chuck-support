@@ -3,6 +3,9 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { HudPageHeader } from "@/components/HudPageHeader";
 import { HudPanel } from "@/components/HudPanel";
+import { isSoldOut } from "@/lib/products";
+
+const soldOut = isSoldOut("chuckurrito");
 
 const ingredients = [
   "Large flour tortilla, perfectly warmed",
@@ -38,8 +41,11 @@ export default function ChuckurritoPage() {
       <HudPageHeader
         code="SEC.04 // CLASSIFIED_CUISINE"
         title="The Chuckurrito"
-        chip="$10.00"
-        telemetry={["PAYLOAD: DELICIOUS", "TORTILLA_INTEGRITY: 100%"]}
+        chip={soldOut ? "Out of Stock" : "$10.00"}
+        telemetry={[
+          "PAYLOAD: DELICIOUS",
+          soldOut ? "INVENTORY: DEPLETED" : "TORTILLA_INTEGRITY: 100%",
+        ]}
       >
         <p>
           🌯 The Chuckurrito is not just a burrito. It is a philosophy. Hand-crafted,
@@ -106,19 +112,30 @@ export default function ChuckurritoPage() {
           Get Your Chuckurrito
         </h2>
         <p className="text-sm text-muted-foreground max-w-xl">
-          Only $10. Available by request — order through the Buy Support page
-          or reach out directly. Delivery and availability depend on location
-          and Chuck&apos;s schedule.
+          {soldOut ? (
+            <>
+              The Chuckurrito is currently out of stock. Check back soon, or
+              ask Chuck when the next batch is coming.
+            </>
+          ) : (
+            <>
+              Only $10. Available by request — order through the Buy Support page
+              or reach out directly. Delivery and availability depend on location
+              and Chuck&apos;s schedule.
+            </>
+          )}
         </p>
         <div className="flex gap-3">
-          <span className="hud-btn-glow">
-            <Link
-              href="/buy-support"
-              className={cn(buttonVariants(), "hud-btn bg-primary text-primary-foreground hover:bg-primary/90")}
-            >
-              Order Now — $10
-            </Link>
-          </span>
+          {!soldOut && (
+            <span className="hud-btn-glow">
+              <Link
+                href="/buy-support"
+                className={cn(buttonVariants(), "hud-btn bg-primary text-primary-foreground hover:bg-primary/90")}
+              >
+                Order Now — $10
+              </Link>
+            </span>
+          )}
           <Link href="/help" className={cn(buttonVariants({ variant: "outline" }), "hud-btn")}>
             Ask Chuck
           </Link>

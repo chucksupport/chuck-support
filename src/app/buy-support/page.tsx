@@ -16,7 +16,11 @@ function ProductCard({ product, index }: { product: Product; index: number }) {
   const [amount, setAmount] = useState(5);
 
   return (
-    <div className="hud-panel hud-panel--lift flex flex-col">
+    <div
+      className={
+        "hud-panel flex flex-col " + (product.soldOut ? "opacity-60" : "hud-panel--lift")
+      }
+    >
       <div className="flex items-center justify-between gap-3 px-5 pt-4">
         <span className="hud-label">{product.category}</span>
         <span
@@ -44,7 +48,11 @@ function ProductCard({ product, index }: { product: Product; index: number }) {
           {product.description}
         </p>
         <div className="mt-auto">
-          {cartItem ? (
+          {product.soldOut ? (
+            <Button className="hud-btn w-full" variant="outline" disabled>
+              Out of Stock
+            </Button>
+          ) : cartItem ? (
             <div className="flex items-center gap-3">
               <span className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
                 In cart: {product.payWhatYouWant ? `$${cartItem.quantity}/mo` : cartItem.quantity}
