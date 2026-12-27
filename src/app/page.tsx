@@ -2,6 +2,8 @@ import { ModuleConsole } from "@/components/ModuleConsole";
 import { HudTelemetry } from "@/components/HudTelemetry";
 import { ArcReactor } from "@/components/ArcReactor";
 import { DecodeText } from "@/components/DecodeText";
+import { WorkGrid } from "@/components/WorkGrid";
+import { clientWork, products } from "@/lib/work";
 
 function SectionCode({ code }: { code: string }) {
   return (
@@ -85,6 +87,38 @@ export default function HomePage() {
             ]}
           />
         </div>
+      </section>
+
+      <div className="hud-rule" />
+
+      {/* ── OWN PRODUCTS ── */}
+      <section className="flex flex-col gap-6">
+        <div className="flex flex-col gap-3">
+          <SectionCode code="BUILD_LOG.01 // PRODUCTS" />
+          <h2 className="hud-title text-2xl font-black" style={{ color: "oklch(0.94 0.005 220)" }}>
+            Things I&apos;ve Built
+          </h2>
+          <p className="text-sm" style={{ color: "oklch(0.60 0.012 230)" }}>
+            My own products, all live.
+          </p>
+        </div>
+        <WorkGrid items={products} columns={2} />
+      </section>
+
+      <div className="hud-rule" />
+
+      {/* ── CLIENT WORK ── */}
+      <section className="flex flex-col gap-6">
+        <div className="flex flex-col gap-3">
+          <SectionCode code="BUILD_LOG.02 // CLIENTS" />
+          <h2 className="hud-title text-2xl font-black" style={{ color: "oklch(0.94 0.005 220)" }}>
+            Client Work
+          </h2>
+          <p className="text-sm" style={{ color: "oklch(0.60 0.012 230)" }}>
+            Websites I&apos;ve built for other businesses.
+          </p>
+        </div>
+        <WorkGrid items={clientWork} columns={3} />
       </section>
 
       <div className="hud-rule" />
