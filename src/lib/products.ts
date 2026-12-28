@@ -31,6 +31,14 @@ export function isSoldOut(productId: string): boolean {
   return products.some((p) => p.id === productId && p.soldOut);
 }
 
+/**
+ * Stripe's own page where subscribers cancel, change their card or get receipts.
+ * They sign in with a link sent to the email they paid with. What it allows is
+ * set in Stripe under Settings > Billing > Customer portal.
+ */
+export const MANAGE_SUBSCRIPTION_URL =
+  "https://billing.stripe.com/p/login/8x2cN5btI8Vlau64GC2go00";
+
 export const products: Product[] = [
   {
     id: "chuckurrito",
