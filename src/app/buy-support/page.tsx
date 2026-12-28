@@ -1,11 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { HudPageHeader } from "@/components/HudPageHeader";
 import { useCart } from "@/contexts/CartContext";
-import { products, type Product } from "@/lib/products";
+import { MANAGE_SUBSCRIPTION_URL, products, type Product } from "@/lib/products";
+import { cn } from "@/lib/utils";
 
 const PWYW_PRESETS = [3, 5, 10, 20];
 
@@ -291,6 +292,22 @@ export default function BuySupportPage() {
       </HudPageHeader>
 
       <CartSummary />
+
+      <div className="hud-panel flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-1">
+          <h2 className="text-base font-bold text-card-foreground">Already subscribed?</h2>
+          <p className="text-sm text-muted-foreground">
+            Subscriptions renew on their own until you cancel. Cancel, change your card or get your
+            receipts here, using the email you paid with.
+          </p>
+        </div>
+        <a
+          href={MANAGE_SUBSCRIPTION_URL}
+          className={cn(buttonVariants({ variant: "outline" }), "hud-btn shrink-0")}
+        >
+          Manage my subscription
+        </a>
+      </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {products.filter((p) => !p.yearlyOf).map((p, i) => (
