@@ -7,13 +7,19 @@ export interface Product {
   category: string;
   emoji?: string;
   /** Set for subscription products; Stripe Checkout runs in subscription mode. */
-  recurring?: "month";
+  recurring?: "month" | "year";
   /**
    * Pay-what-you-want subscription. Stripe Checkout cannot take a
    * customer-chosen amount on a recurring price, so the Stripe price is
    * $1/month and the cart quantity is the number of dollars per month.
    */
   payWhatYouWant?: boolean;
+  /**
+   * Id of the monthly product this is the pay-for-a-year version of. It has no
+   * card of its own; the monthly product's card offers it as a switch. The
+   * cart quantity is still dollars per month, so `price` is $1 x 12 months.
+   */
+  yearlyOf?: string;
   /**
    * Temporarily out of stock. The shop shows the product but won't add it
    * to the cart, and /api/checkout rejects it. Remove the flag to restock.
@@ -72,11 +78,23 @@ export const products: Product[] = [
     id: "chuck-in-your-corner",
     name: "Chuck in Your Corner",
     description:
-      "Ongoing moral support, billed monthly. Pay whatever feels right. Chuck stays in your corner, you stay sane. Cancel anytime.",
+      "Ongoing moral support. Pay whatever feels right, by the month or for a whole year up front. Chuck stays in your corner, you stay sane. Cancel anytime.",
     price: 100,
-    priceDisplay: "You pick /mo",
+    priceDisplay: "You pick",
     recurring: "month",
     payWhatYouWant: true,
+    category: "Support",
+    emoji: "🥊",
+  },
+  {
+    id: "chuck-in-your-corner-year",
+    name: "Chuck in Your Corner",
+    description: "Twelve months of Chuck in Your Corner, paid up front.",
+    price: 1200,
+    priceDisplay: "You pick",
+    recurring: "year",
+    payWhatYouWant: true,
+    yearlyOf: "chuck-in-your-corner",
     category: "Support",
     emoji: "🥊",
   },

@@ -9,9 +9,20 @@ import { products, type Product } from "@/lib/products";
 
 const PWYW_PRESETS = [3, 5, 10, 20];
 
+/** "$20/mo", or "$240/yr" for the yearly version ($20 a month, paid up front). */
+function pwywLabel(product: Product, dollarsPerMonth: number) {
+  const dollars = (product.price * dollarsPerMonth) / 100;
+  return `$${dollars}/${product.recurring === "year" ? "yr" : "mo"}`;
+}
+
 function ProductCard({ product, index }: { product: Product; index: number }) {
   const { addItem, items, removeItem } = useCart();
-  const cartItem = items.find((i) => i.product.id === product.id);
+  const yearly = products.find((p) => p.yearlyOf === product.id);
+  const [payYearly, setPayYearly] = useState(false);
+  const chosen = payYearly && yearly ? yearly : product;
+  const cartItem = items.find(
+    (i) => i.product.id === product.id || i.product.id === yearly?.id,
+  );
   // Dollars per month for pay-what-you-want subscriptions (quantity of a $1 price).
   const [amount, setAmount] = useState(5);
 
@@ -55,7 +66,7 @@ function ProductCard({ product, index }: { product: Product; index: number }) {
           ) : cartItem ? (
             <div className="flex items-center gap-3">
               <span className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
-                In cart: {product.payWhatYouWant ? `$${cartItem.quantity}/mo` : cartItem.quantity}
+                In cart: {product.payWhatYouWant ? pwywLabel(cartItem.product, cartItem.quantity) : cartItem.quantity}
               </span>
               {!product.payWhatYouWant && (
                 <Button
@@ -71,13 +82,33 @@ function ProductCard({ product, index }: { product: Product; index: number }) {
                 size="sm"
                 variant="destructive"
                 className={product.payWhatYouWant ? "ml-auto" : undefined}
-                onClick={() => removeItem(product.id)}
+                onClick={() => removeItem(cartItem.product.id)}
               >
                 Remove
               </Button>
             </div>
           ) : product.payWhatYouWant ? (
             <div className="flex flex-col gap-3">
+              {yearly && (
+                <div className="flex gap-2" role="group" aria-label="How often you pay">
+                  {[false, true].map((isYearly) => (
+                    <button
+                      key={String(isYearly)}
+                      type="button"
+                      aria-pressed={payYearly === isYearly}
+                      onClick={() => setPayYearly(isYearly)}
+                      className={
+                        "flex-1 rounded border px-2 py-1 font-mono text-xs transition-colors " +
+                        (payYearly === isYearly
+                          ? "border-primary text-primary"
+                          : "border-border text-muted-foreground hover:text-foreground")
+                      }
+                    >
+                      {isYearly ? "Yearly" : "Monthly"}
+                    </button>
+                  ))}
+                </div>
+              )}
               <div className="flex items-center gap-2">
                 {PWYW_PRESETS.map((n) => (
                   <button
@@ -113,9 +144,9 @@ function ProductCard({ product, index }: { product: Product; index: number }) {
               </div>
               <Button
                 className="hud-btn w-full bg-primary text-primary-foreground hover:bg-primary/90"
-                onClick={() => addItem(product, amount)}
+                onClick={() => addItem(chosen, amount)}
               >
-                Add ${amount}/mo to Cart
+                Add {pwywLabel(chosen, amount)} to Cart
               </Button>
             </div>
           ) : (
@@ -199,7 +230,7 @@ function CartSummary() {
                 −
               </button>
               <span className="min-w-6 text-center font-mono">
-                {item.product.payWhatYouWant ? `$${item.quantity}` : item.quantity}
+                {item.product.payWhatYouWant ? `$${item.quantity}${item.product.yearlyOf ? "/mo" : ""}` : item.quantity}
               </span>
               <button
                 className="w-6 h-6 rounded text-muted-foreground hover:text-foreground border border-border text-xs"
@@ -210,7 +241,7 @@ function CartSummary() {
             </div>
             <span className="text-muted-foreground w-20 text-right font-mono text-xs">
               {item.product.price > 0
-                ? `${((item.product.price * item.quantity) / 100).toFixed(2)}${item.product.recurring ? "/mo" : ""}`
+                ? `${((item.product.price * item.quantity) / 100).toFixed(2)}${item.product.recurring ? (item.product.recurring === "year" ? "/yr" : "/mo") : ""}`
                 : "Pay what you can"}
             </span>
           </div>
@@ -225,7 +256,8 @@ function CartSummary() {
         >
           ${(totalPrice / 100).toFixed(2)}
           {items.some((i) => i.product.price === 0) && " + donation"}
-          {items.some((i) => i.product.recurring) && " · renews monthly"}
+          {items.some((i) => i.product.recurring === "month") && " · renews monthly"}
+          {items.some((i) => i.product.recurring === "year") && " · renews yearly"}
         </span>
       </div>
       {error && <p className="text-destructive text-sm">{error}</p>}
@@ -261,7 +293,7 @@ export default function BuySupportPage() {
       <CartSummary />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        {products.map((p, i) => (
+        {products.filter((p) => !p.yearlyOf).map((p, i) => (
           <ProductCard key={p.id} product={p} index={i} />
         ))}
       </div>
